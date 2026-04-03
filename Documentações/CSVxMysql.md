@@ -113,11 +113,14 @@ SELECT
     sub_category,
     product_name,
 
-    -- números protegidos
-    NULLIF(REPLACE(sales, '.', ''), '') + 0,
-    NULLIF(quantity, '') + 0,
-    NULLIF(discount, '') + 0,
-    NULLIF(REPLACE(profit, '.', ''), '') + 0
+    -- números: usar CAST direto — o ponto é separador decimal,
+    -- NÃO de milhar. REPLACE(sales, '.', '') causaria erro de 100×.
+    -- Ex errado: REPLACE('261.96', '.', '') → 26196
+    -- Ex correto: CAST('261.96' AS DECIMAL(10,4)) → 261.96
+    CAST(NULLIF(sales, '') AS DECIMAL(10,4)),
+    CAST(NULLIF(quantity, '') AS UNSIGNED),
+    CAST(NULLIF(discount, '') AS DECIMAL(5,4)),
+    CAST(NULLIF(profit, '') AS DECIMAL(10,4))
 
 FROM superstore_stage;
 

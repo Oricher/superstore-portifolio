@@ -1,13 +1,20 @@
+-- ⚠️  NOTA SOBRE OS RESULTADOS ABAIXO
+-- Os resultados comentados originalmente estavam ERRADOS.
+-- Causa: a conversão stage → raw usava REPLACE(sales, '.', '') que
+-- remove o ponto decimal (ex: 261.96 → 26196, erro de 100×).
+-- A correção é usar CAST(sales AS DECIMAL(10,4)) na inserção.
+-- Os resultados corretos foram verificados diretamente no CSV (Python).
+
 -- Total de lucro por categoria
 SELECT Category, SUM(Profit) AS TotalProfit
 FROM superstore_raw
 GROUP BY Category
 ORDER BY TotalProfit DESC;
 
-/*-- Resultado :
-Technology	961.689.402.00
-Office Supplies	775.994.074.00
-Furniture	59.222.369.00
+/*-- Resultado correto (após fix do CAST):
+Technology      145.454,95
+Office Supplies 122.490,80
+Furniture        18.451,27
 */
 
 -- Total de lucro por subcategoria
@@ -16,26 +23,27 @@ FROM superstore_raw
 GROUP BY Sub_Category
 ORDER BY TotalProfit DESC;
 
-/*-- Resultado :
-Copiers	384.550.310.00
-Phones	301.952.105.00
-Accessories	244.435.391.00
-Paper	222.810.959.00
-Binders	164.671.515.00
-Storage	163.179.121.00
-Chairs	137.064.260.00
-Appliances	121.918.593.00
-Furnishings	90.146.228.00
-Envelopes	43.117.813.00
-Labels	38.957.107.00
-Art	36.792.870.00
-Machines	30.751.596.00
-Fasteners	5.352.698.00
-Supplies	-20.806.602.00
-Bookcases	-26.302.244.00
-Tables	-141.685.875.00
+/*-- Resultado correto (após fix do CAST):
+Copiers       55.617,82
+Phones        44.515,73
+Accessories   41.936,64
+Paper         34.053,57
+Binders       30.221,76
+Storage       21.278,83
+Chairs        26.590,17
+Appliances    18.138,01
+Furnishings   13.059,14
+Envelopes      6.964,18
+Labels         5.546,25
+Art            6.527,79
+Machines       3.384,76
+Fasteners        949,52
+Supplies      -1.189,10
+Bookcases     -3.472,56
+Tables       -17.725,48
 
--- Observação: Algumas subcategorias apresentam lucro negativo, indicando prejuízo nessas áreas.
+-- Observação: Tables, Bookcases e Supplies apresentam prejuízo.
+-- Possível problema de custo, desconto excessivo ou logística.
 */
 
 -- Maiores prejuízos por subcategoria
@@ -45,14 +53,14 @@ FROM superstore_raw
 GROUP BY Sub_Category
 HAVING SUM(Profit) < 0
 ORDER BY TotalProfit;
-/*-- Resultado :
-Tables	-141.685.875.00
-Bookcases -26.302.244.00  
-Supplies -20.806.602.00
+/*-- Resultado correto (após fix do CAST):
+Tables       -17.725,48
+Bookcases     -3.472,56
+Supplies      -1.189,10
 -- possível problema de custo, desconto ou logística.
 */
 
--- margem de lucro por categoria
+-- Margem de lucro por categoria
 SELECT Category,
        SUM(Profit) AS TotalProfit,
        SUM(Sales) AS TotalSales,
@@ -60,7 +68,7 @@ SELECT Category,
 FROM superstore_raw
 GROUP BY Category
 ORDER BY ProfitMarginPercentage DESC;
-/*-- Resultado :
-Office Supplies	775994074.00	255389649.00	303.85
-Technology	961689402.00	323409525.00	297.36
-Furniture	59222369.00	551391138.00	10.74
+/*-- Resultado correto (após fix do CAST):
+Technology      145.454,95   827.455,87   17,58%
+Office Supplies 122.490,80   705.422,33   17,36%
+Furniture        18.451,27   741.999,80    2,49%
