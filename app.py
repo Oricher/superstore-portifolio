@@ -8,7 +8,7 @@ from plotly.subplots import make_subplots
 # ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Superstore Analytics",
-    page_icon="📊",
+    page_icon="🏬",
     layout="wide",
 )
 
@@ -54,7 +54,7 @@ mask = (
 fdf = df[mask].copy()
 
 # ── Header ───────────────────────────────────────────────────────────────────
-st.title("📊 Superstore Analytics Dashboard")
+st.title("🏬 Superstore Analytics Dashboard")
 st.caption(f"{len(fdf):,} transações · {fdf['Order ID'].nunique():,} pedidos · {fdf['Customer ID'].nunique():,} clientes")
 
 # ── KPI row ───────────────────────────────────────────────────────────────────
